@@ -1,6 +1,6 @@
 /* Parle v2 — écrans et navigation. */
 import {
-  CHALLENGE, TOPIC_BANK, EXPERT_TIPS, PHRASEBOOK, METHODS, PRONUNCIATION, COMMON_MISTAKES, BADGES, MINDSET
+  CHALLENGE, TOPIC_BANK, EXPERT_TIPS, PHRASEBOOK, METHODS, PRONUNCIATION, COMMON_MISTAKES, BADGES, MINDSET, DARIJA
 } from "./data.js";
 import {
   $, $$, esc, dayKey, addDays, fmtTime, fmtDate, uid, pick, shuffle, norm, langTag, plural,
@@ -76,7 +76,13 @@ function renderHome() {
   const tip = EXPERT_TIPS[Math.floor(Date.now() / 864e5) % EXPERT_TIPS.length];
   const due = dueCards().length;
 
+  const motto = state.settings.motto || "La communication, c'est mon objectif. Ne l'oublie pas.";
+  const dj = DARIJA[Math.floor(Date.now() / 864e5) % DARIJA.length];
   v.innerHTML = `
+    <div class="card motto">
+      <div class="motto-main">${esc(motto)}</div>
+      <div class="motto-dj"><span dir="rtl" lang="ar">${esc(dj.ar)}</span><br><b>${esc(dj.lat)}</b> — ${esc(dj.fr)}</div>
+    </div>
     ${missedYesterday ? `<div class="banner warn"><b>Hier, c'était raté. Ce n'est pas grave.</b><br>Jamais deux jours de suite : fais au moins la version 2 minutes aujourd'hui.</div>` : ""}
     ${doneToday ? `<div class="banner ok"><b>Séance faite aujourd'hui.</b> Série : ${plural(streak(), "jour")}. Continue avec les autres quêtes.</div>` : ""}
 
@@ -905,6 +911,8 @@ function renderSettings(back) {
       <select id="set-lang"><option value="en" ${s.firstLang === "en" ? "selected" : ""}>Anglais (puis on alterne)</option><option value="fr" ${s.firstLang === "fr" ? "selected" : ""}>Français (puis on alterne)</option></select>
       <label for="set-var">Anglais de référence (correcteur et voix)</label>
       <select id="set-var"><option value="en-US" ${s.enVariant === "en-US" ? "selected" : ""}>Américain</option><option value="en-GB" ${s.enVariant === "en-GB" ? "selected" : ""}>Britannique</option></select>
+      <label for="set-motto">Ma phrase en haut de l'écran</label>
+      <input id="set-motto" value="${esc(s.motto || "La communication, c'est mon objectif. Ne l'oublie pas.")}">
       <label for="set-plan">Mon plan « si… alors… »</label>
       <input id="set-plan" value="${esc(s.plan)}" placeholder="Si …, alors je …">
       <label class="row" style="margin-top:14px"><input type="checkbox" id="set-sound" style="width:auto" ${s.sound ? "checked" : ""}> Sons dans les jeux</label>
@@ -922,6 +930,7 @@ function renderSettings(back) {
   $("#set-lang").onchange = e => { s.firstLang = e.target.value; save(); toast("Enregistré"); };
   $("#set-var").onchange = e => { s.enVariant = e.target.value; save(); toast("Enregistré"); };
   $("#set-plan").onchange = e => { s.plan = e.target.value.trim(); save(); toast("Plan enregistré"); };
+  $("#set-motto").onchange = e => { s.motto = e.target.value.trim(); save(); toast("Phrase enregistrée"); };
   $("#set-sound").onchange = e => { s.sound = e.target.checked; save(); };
   $("#import-file").onchange = importData;
 }

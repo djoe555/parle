@@ -446,3 +446,12 @@ export const MINDSET = {
   ],
   when: "Si le blocage dépasse les langues (anxiété dans beaucoup de situations, sommeil ou travail touchés, évitement fréquent), parles-en à ton médecin traitant ou à un psychologue. Les thérapies cognitives et comportementales (TCC) travaillent sur ces croyances."
 };
+
+/* ---------- Phrase du jour en darija (affichée sous ta devise) ---------- */
+export const DARIJA = [
+  { ar: "ما تحشمش، تكلم!", lat: "Ma t7chemch, tkellem !", fr: "N'aie pas honte, parle !" },
+  { ar: "نقطة بنقطة كيحمل الواد", lat: "Nqta b nqta kay7mel lwad", fr: "Goutte après goutte, la rivière déborde : chaque petit effort compte." },
+  { ar: "اللي بغا العسل يصبر لقريص النحل", lat: "Lli bgha l3sel ysber l9ris n-n7el", fr: "Qui veut le miel supporte les piqûres des abeilles." },
+  { ar: "شوية بشوية", lat: "Chwiya b chwiya", fr: "Petit à petit." },
+  { ar: "اللي بغا يربح، العام طويل", lat: "Lli bgha yrbe7, l3am twil", fr: "Qui veut réussir a toute l'année devant lui : patience." }
+];
