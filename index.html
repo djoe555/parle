@@ -14,6 +14,14 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="stylesheet" href="./css/app.css">
+<script>
+  /* Thème appliqué avant l'affichage : clair par défaut */
+  (function () {
+    var t = "light";
+    try { var st = JSON.parse(localStorage.getItem("parle.v1") || "{}"); t = (st.settings && st.settings.theme) || "light"; } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
 </head>
 <body>
 <header class="top">

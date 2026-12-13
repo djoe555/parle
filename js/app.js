@@ -81,6 +81,7 @@ function renderHome() {
   v.innerHTML = `
     <div class="card motto">
       <div class="motto-main">${esc(motto)}</div>
+      <div class="motto-goal">🎯 Mon objectif ${new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear()} : ${esc(state.settings.yearGoal || "Parler avec aisance en réunion, en français et en anglais, et atteindre le niveau C1.")}</div>
       <div class="motto-dj"><span dir="rtl" lang="ar">${esc(dj.ar)}</span><br><b>${esc(dj.lat)}</b> — ${esc(dj.fr)}</div>
     </div>
     ${missedYesterday ? `<div class="banner warn"><b>Hier, c'était raté. Ce n'est pas grave.</b><br>Jamais deux jours de suite : fais au moins la version 2 minutes aujourd'hui.</div>` : ""}
@@ -911,8 +912,16 @@ function renderSettings(back) {
       <select id="set-lang"><option value="en" ${s.firstLang === "en" ? "selected" : ""}>Anglais (puis on alterne)</option><option value="fr" ${s.firstLang === "fr" ? "selected" : ""}>Français (puis on alterne)</option></select>
       <label for="set-var">Anglais de référence (correcteur et voix)</label>
       <select id="set-var"><option value="en-US" ${s.enVariant === "en-US" ? "selected" : ""}>Américain</option><option value="en-GB" ${s.enVariant === "en-GB" ? "selected" : ""}>Britannique</option></select>
+      <label for="set-theme">Thème</label>
+      <select id="set-theme">
+        <option value="light" ${s.theme === "light" ? "selected" : ""}>Clair (blanc)</option>
+        <option value="dark" ${s.theme === "dark" ? "selected" : ""}>Sombre</option>
+        <option value="auto" ${s.theme === "auto" ? "selected" : ""}>Comme le téléphone</option>
+      </select>
       <label for="set-motto">Ma phrase en haut de l'écran</label>
       <input id="set-motto" value="${esc(s.motto || "La communication, c'est mon objectif. Ne l'oublie pas.")}">
+      <label for="set-goal">Mon objectif de l'année</label>
+      <input id="set-goal" value="${esc(s.yearGoal || "Parler avec aisance en réunion, en français et en anglais, et atteindre le niveau C1.")}">
       <label for="set-plan">Mon plan « si… alors… »</label>
       <input id="set-plan" value="${esc(s.plan)}" placeholder="Si …, alors je …">
       <label class="row" style="margin-top:14px"><input type="checkbox" id="set-sound" style="width:auto" ${s.sound ? "checked" : ""}> Sons dans les jeux</label>
@@ -930,7 +939,9 @@ function renderSettings(back) {
   $("#set-lang").onchange = e => { s.firstLang = e.target.value; save(); toast("Enregistré"); };
   $("#set-var").onchange = e => { s.enVariant = e.target.value; save(); toast("Enregistré"); };
   $("#set-plan").onchange = e => { s.plan = e.target.value.trim(); save(); toast("Plan enregistré"); };
+  $("#set-theme").onchange = e => { s.theme = e.target.value; save(); applyTheme(); toast("Thème enregistré"); };
   $("#set-motto").onchange = e => { s.motto = e.target.value.trim(); save(); toast("Phrase enregistrée"); };
+  $("#set-goal").onchange = e => { s.yearGoal = e.target.value.trim(); save(); toast("Objectif enregistré"); };
   $("#set-sound").onchange = e => { s.sound = e.target.checked; save(); };
   $("#import-file").onchange = importData;
 }
@@ -1085,5 +1096,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && !r
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; }
 
+function applyTheme() {
+  const t = state.settings.theme || "light";
+  document.documentElement.setAttribute("data-theme", t);
+  const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#0e1215" : "#f5f6f8");
+}
+
+applyTheme();
 checkBadges();
 render();

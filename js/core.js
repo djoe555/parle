@@ -96,7 +96,7 @@ export function defaultState() {
     sessions: [], cards: [], ideas: [], inputs: [], gameLog: [], reviewLog: {},
     games: { played: 0, best: {}, answers: 0, correct: 0, bestCombo: 0 },
     xp: 0, xpLog: {}, badges: {}, daily: {}, corrections: 0,
-    settings: { motto: "La communication, c'est mon objectif. Ne l'oublie pas.", firstLang: "en", enVariant: "en-US", sound: true, plan: "", gameDeck: "mix" }
+    settings: { theme: "light", motto: "La communication, c'est mon objectif. Ne l'oublie pas.", firstLang: "en", enVariant: "en-US", sound: true, plan: "", gameDeck: "mix" }
   };
 }
 
