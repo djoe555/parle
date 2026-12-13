@@ -1,10 +1,16 @@
 /* Service worker de Parle : met l'application en cache pour qu'elle marche hors ligne.
    Change CACHE_VERSION à chaque mise à jour des fichiers pour forcer le rafraîchissement. */
-const CACHE_VERSION = "parle-v1.0.0";
+const CACHE_VERSION = "parle-v2.0.0";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./css/app.css",
+  "./js/app.js",
+  "./js/core.js",
+  "./js/data.js",
+  "./js/games.js",
+  "./js/api.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",

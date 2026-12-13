@@ -1,12 +1,14 @@
 # Parle — débat quotidien FR / EN
 
-Petite application web installable (PWA) pour tenir un rituel de 20 minutes par jour :
+Application web installable (PWA) pour progresser chaque jour en français et en anglais.
 
-- **Aujourd'hui** : le sujet du jour (30 sujets, un jour en anglais, un jour en français), une séance guidée avec minuteur (préparer 3 min, POUR 2 min, CONTRE 2 min, trancher 1 min), l'enregistrement de ta voix et un bilan rapide. Une version « jour difficile » de 2 minutes compte aussi.
-- **Mots** : cartes de vocabulaire avec phrase d'exemple, prononciation, et répétition espacée (les mots reviennent le lendemain, puis à 3 jours, puis de plus en plus loin).
-- **Suivi** : série de jours, défi 30 jours, calendrier des 5 dernières semaines, réécoute de tes séances, sauvegarde.
+- **Parler** : quêtes du jour, défi de 30 sujets (un jour EN, un jour FR) ou sujet libre parmi 66 autres, séance de débat guidée et enregistrée, bilan, plan « si… alors… », conseil d'expert du jour.
+- **Écrire** : sujet par thème, structure guidée, connecteurs à insérer, correcteur orthographe et grammaire (LanguageTool), ajout des mots mal écrits à tes révisions, journal d'idées.
+- **Jeux** : quiz éclair, phrase à trous, anagramme, dictée, vrai ou faux, survie. Sur tes mots ou sur 5 paquets intégrés (anglais pro, connecteurs FR et EN, faux amis, expressions pro). Combos, records, XP.
+- **Mots** : traduction automatique, explication du dictionnaire, cartes à répétition espacée (dans les deux sens).
+- **Apprendre** : progression (niveaux, badges, équilibre des 4 types d'activités), séances, journal, « Débloquer le mental », conseils d'experts sourcés, boîte à phrases FR/EN avec audio, méthodes PREP/SCQA, prononciation, erreurs fréquentes.
 
-Tout reste sur ton téléphone : pas de compte, pas de serveur, rien n'est envoyé.
+Tes données restent sur ton téléphone. Quand tu es connecté, seuls le texte à corriger, le mot à expliquer ou à traduire sont envoyés aux services gratuits LanguageTool, Free Dictionary API, Wiktionary et MyMemory.
 
 ## Déployer sur GitHub Pages (5 minutes)
 
@@ -35,14 +37,20 @@ Au premier enregistrement, autorise l'accès au micro. L'appli marche ensuite ho
 
 - **Sauvegarde** : les séances et les mots sont stockés dans le navigateur du téléphone. Exporte une sauvegarde de temps en temps (onglet Suivi > Exporter). Si tu supprimes l'appli ou les données de Safari/Chrome, tout est effacé. Les enregistrements audio ne sont pas inclus dans l'export.
 - **Mise à jour** : après avoir modifié un fichier, change `CACHE_VERSION` dans `sw.js` (par ex. `parle-v1.0.1`), pousse sur GitHub, puis ferme et rouvre l'appli.
-- **Modifier les sujets** : la liste `TOPICS` est en haut du script dans `index.html` (une version anglaise et une française par sujet).
+- **Modifier les contenus** : tout est dans `js/data.js` (sujets, paquets de mots, conseils, phrases).
 - **Tester en local** : `python3 -m http.server 8000` dans ce dossier, puis ouvrir `http://localhost:8000`.
 
 ## Fichiers
 
 | Fichier | Rôle |
 | --- | --- |
-| `index.html` | Toute l'application (interface + logique) |
+| `index.html` | Structure de la page |
+| `css/app.css` | Styles |
+| `js/app.js` | Écrans et navigation |
+| `js/core.js` | Données, XP, badges, quêtes, répétition espacée |
+| `js/games.js` | Les 6 jeux |
+| `js/api.js` | Correcteur, dictionnaires, traduction |
+| `js/data.js` | Contenus : sujets, paquets de mots, conseils, phrases |
 | `manifest.webmanifest` | Nom, icônes et mode « appli » pour l'installation |
 | `sw.js` | Service worker : fonctionnement hors ligne |
 | `icons/` | Icônes de l'appli |
