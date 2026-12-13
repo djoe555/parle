@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parle — FR / EN</title>
+<meta name="description" content="Rituel quotidien de débat à voix haute en français et en anglais, avec cartes de vocabulaire et suivi.">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Parle">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#f6f7f8; --card:#ffffff; --ink:#14181d; --muted:#5f6b76; --line:#e3e7eb;
+    --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#d9f2ee;
+    --warn:#b45309; --warn-soft:#fdf0dc; --danger:#b42318; --ok:#15803d;
+    --en:#1d4ed8; --en-soft:#dde7fd; --fr:#7c3aed; --fr-soft:#ece3fd;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1316; --card:#181e23; --ink:#e8ecef; --muted:#97a3ad; --line:#2a333a;
+      --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#11332f;
+      --warn:#f59e0b; --warn-soft:#33260f; --danger:#f87171; --ok:#4ade80;
+      --en:#8fb0ff; --en-soft:#1b2a4d; --fr:#c4a6ff; --fr-soft:#2c2147;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  header{padding:calc(14px + env(safe-area-inset-top)) 18px 6px;display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:20px;margin:0;letter-spacing:.2px}
+  .streak-pill{font-weight:600;font-size:14px;background:var(--accent-soft);color:var(--accent);padding:6px 12px;border-radius:999px}
+  main{padding:6px 14px 20px;max-width:640px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+  .card h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  .topic{font-size:21px;font-weight:650;line-height:1.3;margin:6px 0 4px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.5px}
+  .tag.en{background:var(--en-soft);color:var(--en)} .tag.fr{background:var(--fr-soft);color:var(--fr)}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1}
+  button,.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    font:inherit;font-weight:600;padding:12px 16px;border-radius:12px;cursor:pointer;min-height:46px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  button.ghost{background:transparent}
+  button.danger{color:var(--danger)}
+  button.block{width:100%}
+  button:disabled{opacity:.45}
+  button:active{transform:scale(.98)}
+  .banner{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px}
+  .banner.warn{background:var(--warn-soft);color:var(--warn)}
+  .banner.ok{background:var(--accent-soft);color:var(--accent)}
+  .timer{font-size:64px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+  .step-label{text-align:center;font-size:20px;font-weight:700}
+  .hint{text-align:center;color:var(--muted);margin:6px 0 10px}
+  .phrases{font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+  .progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+  .progress>div{height:100%;background:var(--accent);transition:width .9s linear}
+  .rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--danger);margin-right:6px;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+  input,textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;padding:11px 12px}
+  textarea{min-height:90px;resize:vertical}
+  nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+    display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
+  nav button{flex:1;border:0;background:transparent;font-size:12px;font-weight:600;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:54px}
+  nav button svg{width:24px;height:24px}
+  nav button.active{color:var(--accent)}
+  .grid30{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+  .grid30 div{aspect-ratio:1;border-radius:7px;background:var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:600;color:var(--muted)}
+  .grid30 div.done{background:var(--accent);color:var(--accent-ink)}
+  .grid30 div.next{outline:2px solid var(--accent);outline-offset:-2px;color:var(--accent)}
+  .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .heat div{aspect-ratio:1;border-radius:5px;background:var(--line)}
+  .heat div.done{background:var(--accent)}
+  .heat div.today{outline:2px solid var(--ink);outline-offset:-2px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .stats b{display:block;font-size:26px}
+  .list-item{border-top:1px solid var(--line);padding:12px 0}
+  .list-item:first-child{border-top:0}
+  .flash{text-align:center;padding:24px 8px}
+  .flash .word{font-size:30px;font-weight:700}
+  .flash .sentence{font-size:18px;margin-top:14px}
+  .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .grades button{padding:10px 4px;font-size:14px}
+  audio{width:100%;margin-top:8px}
+  .hidden{display:none!important}
+  .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;
+    opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1}
+  .speak{border:0;background:transparent;font-size:20px;padding:4px 8px;min-height:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Parle</h1>
+  <span class="streak-pill" id="streakPill">0 jour</span>
+</header>
+
+<main>
+  <section id="view-today"></section>
+  <section id="view-words" class="hidden"></section>
+  <section id="view-progress" class="hidden"></section>
+</main>
+
+<nav>
+  <button data-tab="today" class="active" aria-label="Aujourd'hui">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+    Aujourd'hui
+  </button>
+  <button data-tab="words" aria-label="Mots">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+    Mots
+  </button>
+  <button data-tab="progress" aria-label="Suivi">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+    Suivi
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ===================== Données ===================== */
+
+const TOPICS = [
+  { en: "Is working from home better than working in the office?", fr: "Le télétravail est-il meilleur que le travail au bureau ?" },
+  { en: "Is it better to live in a city or in the countryside?", fr: "Vaut-il mieux vivre en ville ou à la campagne ?" },
+  { en: "Should everyone learn to code at school?", fr: "Tout le monde devrait-il apprendre à coder à l'école ?" },
+  { en: "Do social networks make us lonelier?", fr: "Les réseaux sociaux nous rendent-ils plus seuls ?" },
+  { en: "Is it better to be a specialist or a generalist?", fr: "Vaut-il mieux être spécialiste ou généraliste ?" },
+  { en: "Should you choose a job for passion or for security?", fr: "Faut-il choisir un métier par passion ou par sécurité ?" },
+  { en: "Will AI replace data engineers?", fr: "L'IA va-t-elle remplacer les data engineers ?" },
+  { en: "Is it better to own or to rent your home?", fr: "Vaut-il mieux être propriétaire ou locataire ?" },
+  { en: "Are certifications more valuable than experience?", fr: "Les certifications valent-elles plus que l'expérience ?" },
+  { en: "Has football become too much about money?", fr: "Le football est-il devenu trop une affaire d'argent ?" },
+  { en: "Should companies let employees choose their own tools?", fr: "Les entreprises doivent-elles laisser les salariés choisir leurs outils ?" },
+  { en: "Should you always tell a colleague the full truth about their work?", fr: "Faut-il dire toute la vérité à un collègue sur son travail ?" },
+  { en: "Is a dashboard useless if nobody acts on it?", fr: "Un tableau de bord est-il inutile si personne n'agit dessus ?" },
+  { en: "Is it better to save or to invest when you are young?", fr: "Vaut-il mieux épargner ou investir quand on est jeune ?" },
+  { en: "Should meetings be limited to 15 minutes?", fr: "Les réunions devraient-elles durer 15 minutes maximum ?" },
+  { en: "Should companies measure everything with data?", fr: "Les entreprises doivent-elles tout mesurer avec des données ?" },
+  { en: "Is it better to change jobs often or to stay long in one company?", fr: "Vaut-il mieux changer souvent d'emploi ou rester longtemps dans une entreprise ?" },
+  { en: "Is remote work good for young parents?", fr: "Le télétravail est-il bon pour les jeunes parents ?" },
+  { en: "Should fuel prices be regulated by the government?", fr: "Les prix des carburants doivent-ils être régulés par l'État ?" },
+  { en: "Should you learn a language with an app or with a human?", fr: "Faut-il apprendre une langue avec une appli ou avec un humain ?" },
+  { en: "Is failure necessary to succeed?", fr: "L'échec est-il nécessaire pour réussir ?" },
+  { en: "Is it better to build a career in France or in Morocco?", fr: "Vaut-il mieux faire carrière en France ou au Maroc ?" },
+  { en: "Should people be able to sell their own personal data?", fr: "Chacun devrait-il pouvoir vendre ses propres données personnelles ?" },
+  { en: "Will artificial intelligence make people less intelligent?", fr: "L'intelligence artificielle va-t-elle rendre les gens moins intelligents ?" },
+  { en: "Are electric cars the future, or just a transition?", fr: "La voiture électrique est-elle l'avenir ou seulement une transition ?" },
+  { en: "Should you plan everything or leave room for the unexpected?", fr: "Faut-il tout planifier ou laisser place à l'imprévu ?" },
+  { en: "Is it more important to be liked or respected at work?", fr: "Est-il plus important d'être apprécié ou respecté au travail ?" },
+  { en: "Do diplomas still have value?", fr: "Les diplômes ont-ils encore de la valeur ?" },
+  { en: "Should you build a side business while having a full-time job?", fr: "Faut-il lancer un projet parallèle en plus d'un emploi à plein temps ?" },
+  { en: "Review: what has changed in the way I speak after 30 days?", fr: "Bilan : qu'est-ce qui a changé dans ma façon de parler en 30 jours ?" }
+];
+
+const PHRASES = {
+  en: ["My view is that…", "First… Second…", "For instance…", "Some would argue that… however…", "To sum up…"],
+  fr: ["Ma position est…", "Premièrement… Deuxièmement…", "Par exemple…", "On pourrait objecter que… mais…", "En conclusion…"]
+};
+
+const STEPS_FULL = [
+  { key: "prep",     label: "Préparer",          sec: 180, rec: false, hint: "Note 2 arguments POUR et 2 CONTRE, en mots-clés seulement." },
+  { key: "pour",     label: "Défendre le POUR",  sec: 120, rec: true,  hint: "Je pense que… parce que… par exemple… donc…" },
+  { key: "contre",   label: "Défendre le CONTRE", sec: 120, rec: true, hint: "La meilleure version de l'avis opposé, comme si tu y croyais." },
+  { key: "trancher", label: "Trancher",          sec: 60,  rec: true,  hint: "Au final, je pense que… car…" }
+];
+const STEPS_MINI = [
+  { key: "pour",   label: "POUR (1 min)",   sec: 60, rec: true, hint: "Un argument, un exemple." },
+  { key: "contre", label: "CONTRE (1 min)", sec: 60, rec: true, hint: "L'avis opposé, un exemple." }
+];
+
+const STORE_KEY = "parle.v1";
+const NEW_WORDS_PER_DAY = 5;
+
+/* ===================== Utilitaires ===================== */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmtTime = s => `${Math.floor(s / 60)}:${pad(Math.max(0, s) % 60)}`;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmtDate = key => {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+};
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function speak(text, lang) {
+  if (!("speechSynthesis" in window)) { toast("Synthèse vocale indisponible sur cet appareil"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === "en" ? "en-GB" : "fr-FR";
+  u.rate = 0.92;
+  const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(u.lang.slice(0, 2)));
+  if (voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+
+function beep() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    beep.ctx = beep.ctx || new Ctx();
+    const ctx = beep.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+    o.start(); o.stop(ctx.currentTime + 0.4);
+  } catch (_) { /* silencieux */ }
+  if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
+}
+
+/* ===================== Stockage ===================== */
+
+function defaultState() {
+  return { version: 1, createdAt: new Date().toISOString(), sessions: [], cards: [], settings: { firstLang: "en" } };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    const s = JSON.parse(raw);
+    return Object.assign(defaultState(), s, { settings: Object.assign(defaultState().settings, s.settings || {}) });
+  } catch (_) { return defaultState(); }
+}
+
+let state = loadState();
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch (e) { toast("Espace de stockage plein : exporte une sauvegarde"); }
+}
+
+/* IndexedDB pour les enregistrements audio */
+const AudioDB = {
+  db: null,
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("parle-audio", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("clips");
+      req.onsuccess = () => { this.db = req.result; resolve(this.db); };
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async put(id, blob) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction("clips", "readwrite");
+      tx.objectStore("clips").put(blob, id);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  },
+  async get(id) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const req = db.transaction("clips").objectStore("clips").get(id);
+      req.onsuccess = () => res(req.result || null); req.onerror = () => rej(req.error);
+    });
+  },
+  async del(id) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction("clips", "readwrite");
+      tx.objectStore("clips").delete(id);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  },
+  async clear() {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction("clips", "readwrite");
+      tx.objectStore("clips").clear();
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  }
+};
+
+/* ===================== Logique métier ===================== */
+
+function doneDays() { return new Set(state.sessions.map(s => s.date)); }
+
+function streak() {
+  const set = doneDays();
+  let d = new Date();
+  if (!set.has(dayKey(d))) d = addDays(d, -1);
+  let n = 0;
+  while (set.has(dayKey(d))) { n++; d = addDays(d, -1); }
+  return n;
+}
+
+function bestStreak() {
+  const keys = [...doneDays()].sort();
+  let best = 0, cur = 0, prev = null;
+  for (const k of keys) {
+    const [y, m, d] = k.split("-").map(Number);
+    const date = new Date(y, m - 1, d);
+    cur = prev && dayKey(addDays(prev, 1)) === k ? cur + 1 : 1;
+    best = Math.max(best, cur); prev = date;
+  }
+  return best;
+}
+
+/* Le sujet avance à chaque jour réussi (et non au calendrier) : rater un jour ne fait sauter aucun sujet. */
+function currentTopic() {
+  const today = dayKey();
+  const daysBeforeToday = new Set(state.sessions.filter(s => s.date !== today).map(s => s.date)).size;
+  const idx = daysBeforeToday % TOPICS.length;
+  const cycle = Math.floor(daysBeforeToday / TOPICS.length);
+  const first = state.settings.firstLang;
+  let lang = idx % 2 === 0 ? first : (first === "en" ? "fr" : "en");
+  if (cycle % 2 === 1) lang = lang === "en" ? "fr" : "en";
+  return { idx, dayNo: idx + 1, cycle: cycle + 1, lang, text: TOPICS[idx][lang] };
+}
+
+function dueCards() {
+  const today = dayKey();
+  return state.cards.filter(c => c.due <= today);
+}
+
+function newCardsToday() {
+  const today = dayKey();
+  return state.cards.filter(c => c.created === today).length;
+}
+
+/* Répétition espacée (SM-2 simplifié) */
+function grade(card, q) {
+  const today = new Date();
+  if (q === 0) {
+    card.reps = 0; card.interval = 0;
+    card.ease = Math.max(1.3, card.ease - 0.2);
+    card.due = dayKey(today);
+    card.lapses = (card.lapses || 0) + 1;
+  } else {
+    if (q === 3) {
+      card.interval = Math.max(1, Math.round((card.interval || 1) * 1.2));
+      card.ease = Math.max(1.3, card.ease - 0.15);
+    } else if (q === 4) {
+      card.interval = card.reps === 0 ? 1 : card.reps === 1 ? 3 : Math.round(card.interval * card.ease);
+    } else {
+      card.interval = card.reps === 0 ? 3 : card.reps === 1 ? 6 : Math.round(card.interval * card.ease * 1.3);
+      card.ease = card.ease + 0.15;
+    }
+    card.reps++;
+    card.due = dayKey(addDays(today, card.interval));
+  }
+  card.lastReview = dayKey(today);
+}
+
+function addCard({ word, sentence, translation, lang }) {
+  state.cards.push({
+    id: uid(), word: word.trim(), sentence: (sentence || "").trim(), translation: (translation || "").trim(),
+    lang, ease: 2.5, interval: 0, reps: 0, lapses: 0, due: dayKey(), created: dayKey()
+  });
+}
+
+/* ===================== Navigation ===================== */
+
+let currentTab = "today";
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  if (runner.active && b.dataset.tab !== "today") { toast("Termine ou arrête la séance d'abord"); return; }
+  showTab(b.dataset.tab);
+}));
+
+function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  ["today", "words", "progress"].forEach(t => $("#view-" + t).classList.toggle("hidden", t !== tab));
+  render();
+  window.scrollTo(0, 0);
+}
+
+function render() {
+  const s = streak();
+  $("#streakPill").textContent = `${s} jour${s > 1 ? "s" : ""}`;
+  if (currentTab === "today") renderToday();
+  if (currentTab === "words") renderWords();
+  if (currentTab === "progress") renderProgress();
+}
+
+/* ===================== Vue : Aujourd'hui ===================== */
+
+const runner = { active: false, steps: [], idx: 0, remaining: 0, timer: null, paused: false,
+  recorder: null, stream: null, chunks: [], mime: "", mode: "full", startedAt: 0, recSeconds: 0, topic: null };
+
+let reviewDraft = null; /* séance terminée en attente du bilan */
+
+function renderToday() {
+  const v = $("#view-today");
+  if (runner.active) return renderRunner();
+  if (reviewDraft) return renderReview();
+
+  const today = dayKey();
+  const set = doneDays();
+  const doneToday = set.has(today);
+  const yesterday = dayKey(addDays(new Date(), -1));
+  const missedYesterday = state.sessions.length > 0 && !set.has(yesterday) && !doneToday;
+  const t = currentTopic();
+  const due = dueCards().length;
+
+  v.innerHTML = `
+    ${missedYesterday ? `<div class="banner warn"><b>Hier, c'était raté. Ce n'est pas grave.</b><br>Règle d'or : jamais deux jours de suite. Fais au moins la version 2 minutes aujourd'hui.</div>` : ""}
+    ${doneToday ? `<div class="banner ok"><b>C'est fait pour aujourd'hui.</b> Série : ${streak()} jour${streak() > 1 ? "s" : ""}. Tu peux refaire une séance si tu veux.</div>` : ""}
+
+    <div class="card">
+      <h2>Sujet du jour ${t.dayNo}/30${t.cycle > 1 ? ` · cycle ${t.cycle}` : ""}</h2>
+      <span class="tag ${t.lang}">${t.lang === "en" ? "ENGLISH" : "FRANÇAIS"}</span>
+      <div class="topic">${esc(t.text)}</div>
+      <div class="row" style="margin-top:6px">
+        <button class="speak" data-act="speak-topic" aria-label="Écouter le sujet">🔊</button>
+        <span class="muted small">Écouter la prononciation</span>
+      </div>
+      <div class="phrases">${PHRASES[t.lang].map(esc).join("<br>")}</div>
+      <div class="row" style="margin-top:12px">
+        <button class="primary grow" data-act="start-full">Séance complète · 8 min</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="grow" data-act="start-mini">Jour difficile · 2 min</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Mots à revoir</h2>
+      ${due ? `<p style="margin:0 0 10px"><b>${due}</b> mot${due > 1 ? "s" : ""} t'attend${due > 1 ? "ent" : ""} (environ ${Math.max(1, Math.ceil(due / 6))} min).</p>
+        <button class="block" data-act="go-review">Réviser maintenant</button>`
+      : `<p class="muted" style="margin:0">Rien à revoir aujourd'hui. Ajoute les mots qui t'ont manqué après ta séance.</p>`}
+    </div>`;
+}
+
+function renderRunner() {
+  const v = $("#view-today");
+  const step = runner.steps[runner.idx];
+  const pct = 100 * (1 - runner.remaining / step.sec);
+  const t = runner.topic;
+  v.innerHTML = `
+    <div class="card">
+      <span class="tag ${t.lang}">${t.lang === "en" ? "ENGLISH" : "FRANÇAIS"}</span>
+      <div class="topic" style="font-size:18px">${esc(t.text)}</div>
+    </div>
+    <div class="card">
+      <div class="muted small" style="text-align:center">Étape ${runner.idx + 1} / ${runner.steps.length}</div>
+      <div class="step-label">${esc(step.label)}</div>
+      <div class="timer" id="timer">${fmtTime(runner.remaining)}</div>
+      <div class="progress"><div id="bar" style="width:${pct}%"></div></div>
+      <div class="hint">${esc(step.hint)}</div>
+      ${runner.recorder && step.rec ? `<div style="text-align:center" class="small"><span class="rec-dot"></span>${runner.paused ? "En pause" : "Enregistrement en cours"}</div>` : ""}
+      ${!runner.recorder && step.rec ? `<div style="text-align:center" class="small muted">Micro non disponible : parle quand même à voix haute.</div>` : ""}
+      <div class="phrases">${PHRASES[t.lang].map(esc).join("<br>")}</div>
+      <div class="row" style="margin-top:12px">
+        <button class="grow" data-act="pause">${runner.paused ? "Reprendre" : "Pause"}</button>
+        <button class="primary grow" data-act="next">${runner.idx === runner.steps.length - 1 ? "Terminer" : "Étape suivante"}</button>
+      </div>
+      <button class="ghost block danger" style="margin-top:10px" data-act="abort">Arrêter sans enregistrer</button>
+    </div>`;
+}
+
+function renderReview() {
+  const v = $("#view-today");
+  const d = reviewDraft;
+  v.innerHTML = `
+    <div class="banner ok"><b>Bravo, séance faite.</b> Prends 2 minutes pour le bilan : c'est là que tu progresses.</div>
+    <div class="card">
+      <h2>Réécoute</h2>
+      ${d.audioUrl ? `<audio controls src="${d.audioUrl}"></audio>` : `<p class="muted" style="margin:0">Pas d'enregistrement pour cette séance.</p>`}
+    </div>
+    <div class="card">
+      <h2>Bilan rapide</h2>
+      <label for="rv-good">1 chose réussie</label>
+      <input id="rv-good" autocomplete="off" placeholder="Ex. j'ai donné un exemple concret">
+      <label for="rv-hes">1 hésitation ou mot qui a manqué</label>
+      <input id="rv-hes" autocomplete="off" placeholder="Ex. je cherchais le mot « croissance »">
+      <label for="rv-tic">Tic de langage repéré</label>
+      <input id="rv-tic" autocomplete="off" placeholder="Ex. « euh », « en fait », « like »">
+      <label for="rv-sum">Ma position en 5 lignes (facultatif)</label>
+      <textarea id="rv-sum" placeholder="Au final, je pense que…"></textarea>
+      <label for="rv-words">Mots à apprendre (1 par ligne : mot | phrase d'exemple | traduction)</label>
+      <textarea id="rv-words" placeholder="growth | Our sales growth slowed down this year. | croissance"></textarea>
+      <div class="row" style="margin-top:14px">
+        <button class="primary grow" data-act="save-review">Enregistrer la séance</button>
+      </div>
+      <button class="ghost block" style="margin-top:8px" data-act="skip-review">Valider sans bilan</button>
+    </div>`;
+}
+
+/* --- Déroulement de séance --- */
+
+async function startSession(mode) {
+  const t = currentTopic();
+  Object.assign(runner, {
+    active: true, mode, steps: mode === "mini" ? STEPS_MINI : STEPS_FULL, idx: 0, paused: false,
+    chunks: [], recorder: null, stream: null, mime: "", startedAt: Date.now(), recSeconds: 0, topic: t
+  });
+  runner.remaining = runner.steps[0].sec;
+  if (runner.steps.some(s => s.rec)) await prepareMic();
+  if (runner.steps[0].rec) startRecording();
+  tickStart();
+  renderToday();
+}
+
+async function prepareMic() {
+  if (!navigator.mediaDevices || !window.MediaRecorder) return;
+  try {
+    runner.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const types = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"];
+    runner.mime = types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+  } catch (_) {
+    runner.stream = null;
+    toast("Micro refusé : la séance continue sans enregistrement");
+  }
+}
+
+function startRecording() {
+  if (!runner.stream || runner.recorder) return;
+  try {
+    runner.recorder = runner.mime ? new MediaRecorder(runner.stream, { mimeType: runner.mime }) : new MediaRecorder(runner.stream);
+    runner.recorder.ondataavailable = e => { if (e.data && e.data.size) runner.chunks.push(e.data); };
+    runner.recorder.start(1000);
+  } catch (_) { runner.recorder = null; }
+}
+
+function stopRecording() {
+  return new Promise(resolve => {
+    const r = runner.recorder;
+    const done = () => {
+      if (runner.stream) runner.stream.getTracks().forEach(tr => tr.stop());
+      const type = (r && r.mimeType) || runner.mime || "audio/webm";
+      resolve(runner.chunks.length ? new Blob(runner.chunks, { type }) : null);
+    };
+    if (!r || r.state === "inactive") return done();
+    r.onstop = done;
+    try { r.stop(); } catch (_) { done(); }
+  });
+}
+
+function tickStart() {
+  clearInterval(runner.timer);
+  runner.timer = setInterval(() => {
+    if (runner.paused) return;
+    runner.remaining--;
+    if (runner.steps[runner.idx].rec && runner.recorder) runner.recSeconds++;
+    const tEl = $("#timer"), bar = $("#bar");
+    if (tEl) tEl.textContent = fmtTime(runner.remaining);
+    if (bar) bar.style.width = `${100 * (1 - runner.remaining / runner.steps[runner.idx].sec)}%`;
+    if (runner.remaining <= 0) { beep(); nextStep(); }
+  }, 1000);
+}
+
+function nextStep() {
+  if (runner.idx >= runner.steps.length - 1) return finishSession();
+  runner.idx++;
+  runner.remaining = runner.steps[runner.idx].sec;
+  if (runner.steps[runner.idx].rec) {
+    if (!runner.recorder) startRecording();
+    else if (runner.recorder.state === "paused") runner.recorder.resume();
+  }
+  renderToday();
+}
+
+function togglePause() {
+  runner.paused = !runner.paused;
+  const r = runner.recorder;
+  if (r) {
+    try {
+      if (runner.paused && r.state === "recording") r.pause();
+      if (!runner.paused && r.state === "paused") r.resume();
+    } catch (_) { /* certains navigateurs ne gèrent pas pause() */ }
+  }
+  renderToday();
+}
+
+async function finishSession() {
+  clearInterval(runner.timer);
+  const blob = await stopRecording();
+  const t = runner.topic;
+  reviewDraft = {
+    id: uid(), date: dayKey(), at: new Date().toISOString(), mode: runner.mode, lang: t.lang,
+    dayNo: t.dayNo, topic: t.text, durationSec: Math.round((Date.now() - runner.startedAt) / 1000),
+    blob, audioUrl: blob ? URL.createObjectURL(blob) : null
+  };
+  runner.active = false; runner.recorder = null; runner.stream = null; runner.chunks = [];
+  renderToday();
+}
+
+async function abortSession() {
+  if (!confirm("Arrêter la séance ? Rien ne sera enregistré.")) return;
+  clearInterval(runner.timer);
+  await stopRecording();
+  runner.active = false; runner.recorder = null; runner.stream = null; runner.chunks = [];
+  renderToday();
+}
+
+async function saveReview(withForm) {
+  const d = reviewDraft;
+  const session = {
+    id: d.id, date: d.date, at: d.at, mode: d.mode, lang: d.lang, dayNo: d.dayNo, topic: d.topic,
+    durationSec: d.durationSec, audioId: null, good: "", hesitation: "", tic: "", summary: ""
+  };
+  let added = 0;
+  if (withForm) {
+    session.good = $("#rv-good").value.trim();
+    session.hesitation = $("#rv-hes").value.trim();
+    session.tic = $("#rv-tic").value.trim();
+    session.summary = $("#rv-sum").value.trim();
+    $("#rv-words").value.split("\n").map(l => l.trim()).filter(Boolean).forEach(line => {
+      const [word, sentence, translation] = line.split("|").map(x => (x || "").trim());
+      if (word) { addCard({ word, sentence, translation, lang: d.lang }); added++; }
+    });
+  }
+  if (d.blob) {
+    try { session.audioId = session.id; await AudioDB.put(session.id, d.blob); }
+    catch (_) { session.audioId = null; toast("Audio non sauvegardé (stockage indisponible)"); }
+  }
+  if (d.audioUrl) URL.revokeObjectURL(d.audioUrl);
+  state.sessions.push(session);
+  save();
+  reviewDraft = null;
+  const s = streak();
+  toast(`Séance enregistrée · série de ${s} jour${s > 1 ? "s" : ""}${added ? ` · ${added} mot${added > 1 ? "s" : ""} ajouté${added > 1 ? "s" : ""}` : ""}`);
+  render();
+}
+
+/* ===================== Vue : Mots ===================== */
+
+const reviewState = { active: false, queue: [], shown: false };
+
+function renderWords() {
+  const v = $("#view-words");
+  if (reviewState.active) return renderFlashcard();
+  const due = dueCards().length;
+  const newToday = newCardsToday();
+  const q = (renderWords.filter || "").toLowerCase();
+  const list = state.cards
+    .filter(c => !q || [c.word, c.sentence, c.translation].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => a.due.localeCompare(b.due));
+
+  v.innerHTML = `
+    <div class="card">
+      <h2>Révision</h2>
+      <p style="margin:0 0 10px">${due ? `<b>${due}</b> mot${due > 1 ? "s" : ""} à revoir aujourd'hui.` : "Aucun mot à revoir aujourd'hui."}
+      <span class="muted small">${state.cards.length} mot${state.cards.length > 1 ? "s" : ""} au total.</span></p>
+      <button class="primary block" data-act="start-review" ${due ? "" : "disabled"}>Réviser</button>
+    </div>
+
+    <div class="card">
+      <h2>Ajouter un mot</h2>
+      <p class="muted small" style="margin:0">Aujourd'hui : ${newToday}/${NEW_WORDS_PER_DAY} nouveaux mots. Toujours avec une phrase sur ta vie.</p>
+      <label for="w-word">Mot ou expression</label>
+      <input id="w-word" autocomplete="off" autocapitalize="off" placeholder="deadline">
+      <label for="w-sent">Phrase d'exemple</label>
+      <input id="w-sent" autocomplete="off" placeholder="I missed the deadline because the pipeline crashed.">
+      <label for="w-tr">Traduction</label>
+      <input id="w-tr" autocomplete="off" placeholder="date limite">
+      <label for="w-lang">Langue</label>
+      <select id="w-lang"><option value="en">Anglais</option><option value="fr">Français</option></select>
+      <button class="block" style="margin-top:14px" data-act="add-word">Ajouter</button>
+    </div>
+
+    <div class="card">
+      <h2>Mes mots</h2>
+      <input id="w-filter" placeholder="Rechercher…" value="${esc(renderWords.filter || "")}">
+      <div style="margin-top:8px">
+        ${list.length ? list.map(c => `
+          <div class="list-item">
+            <div class="row">
+              <div class="grow"><b>${esc(c.word)}</b> <span class="tag ${c.lang}">${c.lang.toUpperCase()}</span>
+                ${c.translation ? `<span class="muted"> · ${esc(c.translation)}</span>` : ""}</div>
+              <button class="speak" data-act="speak-card" data-id="${c.id}" aria-label="Écouter">🔊</button>
+            </div>
+            ${c.sentence ? `<div class="small" style="margin-top:4px">${esc(c.sentence)}</div>` : ""}
+            <div class="row small muted" style="margin-top:6px">
+              <span class="grow">Prochaine révision : ${c.due <= dayKey() ? "aujourd'hui" : fmtDate(c.due)}</span>
+              <button class="ghost danger" style="min-height:auto;padding:4px 8px" data-act="del-card" data-id="${c.id}">Supprimer</button>
+            </div>
+          </div>`).join("") : `<p class="muted">Aucun mot pour l'instant.</p>`}
+      </div>
+    </div>`;
+
+  const f = $("#w-filter");
+  f.addEventListener("input", () => {
+    renderWords.filter = f.value;
+    const pos = f.selectionStart;
+    renderWords();
+    const nf = $("#w-filter"); nf.focus(); nf.setSelectionRange(pos, pos);
+  });
+}
+
+function renderFlashcard() {
+  const v = $("#view-words");
+  const card = reviewState.queue[0];
+  if (!card) {
+    reviewState.active = false;
+    toast("Révision terminée. Bien joué.");
+    save();
+    return renderWords();
+  }
+  v.innerHTML = `
+    <div class="card">
+      <div class="row small muted"><span class="grow">Il reste ${reviewState.queue.length} carte${reviewState.queue.length > 1 ? "s" : ""}</span>
+        <button class="ghost" style="min-height:auto;padding:4px 8px" data-act="stop-review">Quitter</button></div>
+      <div class="flash">
+        <span class="tag ${card.lang}">${card.lang.toUpperCase()}</span>
+        <div class="word" style="margin-top:10px">${esc(card.word)}</div>
+        <button class="speak" data-act="speak-card" data-id="${card.id}" aria-label="Écouter">🔊</button>
+        ${reviewState.shown ? `
+          ${card.translation ? `<div class="muted" style="margin-top:8px;font-size:18px">${esc(card.translation)}</div>` : ""}
+          ${card.sentence ? `<div class="sentence">${esc(card.sentence)}</div>` : ""}
+        ` : `<p class="muted" style="margin-top:14px">Essaie de te souvenir du sens et dis une phrase à voix haute avec ce mot.</p>`}
+      </div>
+      ${reviewState.shown ? `
+        <div class="grades">
+          <button data-act="grade" data-q="0">Oublié</button>
+          <button data-act="grade" data-q="3">Difficile</button>
+          <button class="primary" data-act="grade" data-q="4">Bien</button>
+          <button data-act="grade" data-q="5">Facile</button>
+        </div>` : `<button class="primary block" data-act="show-answer">Voir la réponse</button>`}
+    </div>`;
+}
+
+/* ===================== Vue : Suivi ===================== */
+
+async function renderProgress() {
+  const v = $("#view-progress");
+  const set = doneDays();
+  const t = currentTopic();
+  const doneInCycle = t.idx + (set.has(dayKey()) ? 1 : 0);
+
+  const today = new Date();
+  const heat = [];
+  /* 5 semaines, alignées sur lundi */
+  const monday = addDays(today, -((today.getDay() + 6) % 7) - 28);
+  for (let i = 0; i < 35; i++) {
+    const d = addDays(monday, i);
+    const k = dayKey(d);
+    const future = d > today;
+    heat.push(`<div class="${set.has(k) ? "done" : ""} ${k === dayKey() ? "today" : ""}" style="${future ? "opacity:.3" : ""}" title="${k}"></div>`);
+  }
+
+  const sessions = [...state.sessions].sort((a, b) => b.at.localeCompare(a.at));
+  const totalMin = Math.round(state.sessions.reduce((a, s) => a + (s.durationSec || 0), 0) / 60);
+
+  v.innerHTML = `
+    <div class="card">
+      <div class="stats">
+        <div><b>${streak()}</b><span class="small muted">série actuelle</span></div>
+        <div><b>${bestStreak()}</b><span class="small muted">meilleure série</span></div>
+        <div><b>${totalMin}</b><span class="small muted">minutes parlées</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Défi 30 jours · cycle ${t.cycle}</h2>
+      <div class="grid30">
+        ${Array.from({ length: 30 }, (_, i) => `<div class="${i < doneInCycle ? "done" : ""} ${i === doneInCycle ? "next" : ""}">${i + 1}</div>`).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>5 dernières semaines</h2>
+      <div class="heat" style="margin-bottom:6px">${["L","M","M","J","V","S","D"].map(x => `<span class="small muted" style="text-align:center">${x}</span>`).join("")}</div>
+      <div class="heat">${heat.join("")}</div>
+    </div>
+
+    <div class="card">
+      <h2>Mes séances</h2>
+      ${sessions.length ? sessions.slice(0, 60).map(s => `
+        <div class="list-item">
+          <div class="row"><span class="tag ${s.lang}">${s.lang.toUpperCase()}</span>
+            <span class="small muted grow">${fmtDate(s.date)} · ${s.mode === "mini" ? "2 min" : "complète"}</span></div>
+          <div style="margin-top:4px">${esc(s.topic)}</div>
+          ${s.good ? `<div class="small" style="margin-top:4px">✓ ${esc(s.good)}</div>` : ""}
+          ${s.hesitation ? `<div class="small muted">… ${esc(s.hesitation)}</div>` : ""}
+          ${s.tic ? `<div class="small muted">Tic : ${esc(s.tic)}</div>` : ""}
+          ${s.summary ? `<div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(s.summary)}</div>` : ""}
+          ${s.audioId ? `<div data-audio="${s.audioId}"><button class="ghost small" style="min-height:auto;padding:6px 0" data-act="load-audio" data-id="${s.audioId}">▶ Écouter l'enregistrement</button></div>` : ""}
+        </div>`).join("") : `<p class="muted">Ta première séance apparaîtra ici.</p>`}
+    </div>
+
+    <div class="card">
+      <h2>Réglages et sauvegarde</h2>
+      <label for="set-lang">Langue du jour 1</label>
+      <select id="set-lang">
+        <option value="en" ${state.settings.firstLang === "en" ? "selected" : ""}>Anglais (puis on alterne)</option>
+        <option value="fr" ${state.settings.firstLang === "fr" ? "selected" : ""}>Français (puis on alterne)</option>
+      </select>
+      <p class="muted small">Tes données restent sur ce téléphone. Exporte une sauvegarde de temps en temps (les enregistrements audio n'y sont pas inclus).</p>
+      <div class="row">
+        <button class="grow" data-act="export">Exporter</button>
+        <button class="grow" data-act="import">Importer</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json,.json" class="hidden">
+      <button class="ghost block danger" style="margin-top:10px" data-act="reset">Tout effacer</button>
+    </div>`;
+
+  $("#set-lang").addEventListener("change", e => { state.settings.firstLang = e.target.value; save(); toast("Réglage enregistré"); });
+  $("#import-file").addEventListener("change", importData);
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `parle-sauvegarde-${dayKey()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function importData(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!Array.isArray(data.sessions) || !Array.isArray(data.cards)) throw new Error("format");
+      if (!confirm("Remplacer les données actuelles par cette sauvegarde ?")) return;
+      state = Object.assign(defaultState(), data, { settings: Object.assign(defaultState().settings, data.settings || {}) });
+      save(); toast("Sauvegarde importée"); render();
+    } catch (_) { toast("Fichier invalide"); }
+  };
+  reader.readAsText(file);
+}
+
+async function resetAll() {
+  if (!confirm("Effacer toutes les séances, tous les mots et les enregistrements ?")) return;
+  if (!confirm("Vraiment tout effacer ? Cette action est définitive.")) return;
+  state = defaultState(); save();
+  try { await AudioDB.clear(); } catch (_) {}
+  toast("Données effacées"); render();
+}
+
+/* ===================== Événements ===================== */
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  switch (act) {
+    case "speak-topic": { const t = currentTopic(); speak(t.text, t.lang); break; }
+    case "start-full": startSession("full"); break;
+    case "start-mini": startSession("mini"); break;
+    case "pause": togglePause(); break;
+    case "next": beep.ctx && beep.ctx.resume && beep.ctx.resume(); nextStep(); break;
+    case "abort": abortSession(); break;
+    case "save-review": saveReview(true); break;
+    case "skip-review": saveReview(false); break;
+    case "go-review": showTab("words"); startReview(); break;
+    case "start-review": startReview(); break;
+    case "stop-review": reviewState.active = false; save(); renderWords(); break;
+    case "show-answer": reviewState.shown = true; renderFlashcard(); break;
+    case "grade": {
+      const q = Number(el.dataset.q);
+      const card = reviewState.queue.shift();
+      grade(card, q);
+      if (q === 0) reviewState.queue.push(card); /* revient en fin de séance */
+      reviewState.shown = false; save(); renderFlashcard(); break;
+    }
+    case "speak-card": {
+      const c = state.cards.find(x => x.id === el.dataset.id);
+      if (c) speak(reviewState.active && reviewState.shown && c.sentence ? c.sentence : c.word, c.lang);
+      break;
+    }
+    case "add-word": {
+      const word = $("#w-word").value.trim();
+      if (!word) { toast("Écris d'abord le mot"); return; }
+      const sentence = $("#w-sent").value.trim();
+      if (!sentence) toast("Astuce : une phrase d'exemple aide beaucoup à retenir");
+      addCard({ word, sentence, translation: $("#w-tr").value, lang: $("#w-lang").value });
+      save();
+      const n = newCardsToday();
+      if (n > NEW_WORDS_PER_DAY) toast(`${n} mots aujourd'hui : au-delà de ${NEW_WORDS_PER_DAY}, on retient moins bien`);
+      else toast("Mot ajouté");
+      const keepLang = $("#w-lang").value;
+      renderWords(); $("#w-lang").value = keepLang; $("#w-word").focus();
+      break;
+    }
+    case "del-card": {
+      if (!confirm("Supprimer ce mot ?")) return;
+      state.cards = state.cards.filter(c => c.id !== el.dataset.id); save(); renderWords(); break;
+    }
+    case "load-audio": {
+      try {
+        const blob = await AudioDB.get(el.dataset.id);
+        const holder = el.parentElement;
+        if (!blob) { holder.innerHTML = `<span class="small muted">Enregistrement introuvable sur cet appareil.</span>`; return; }
+        const url = URL.createObjectURL(blob);
+        holder.innerHTML = `<audio controls autoplay src="${url}"></audio>`;
+      } catch (_) { toast("Lecture impossible"); }
+      break;
+    }
+    case "export": exportData(); break;
+    case "import": $("#import-file").click(); break;
+    case "reset": resetAll(); break;
+  }
+});
+
+function startReview() {
+  const due = dueCards();
+  if (!due.length) { toast("Rien à revoir"); return; }
+  reviewState.queue = due.sort(() => Math.random() - 0.5);
+  reviewState.active = true; reviewState.shown = false;
+  renderWords();
+}
+
+/* Avertir si on quitte pendant une séance */
+window.addEventListener("beforeunload", e => { if (runner.active) { e.preventDefault(); e.returnValue = ""; } });
+
+/* Rafraîchir au retour sur l'appli (changement de jour) */
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !runner.active && !reviewDraft) render(); });
+
+/* Service worker : hors ligne + installation */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+
+render();
+</script>
+</body>
+</html>
